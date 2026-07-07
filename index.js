@@ -133,28 +133,65 @@ $(".gallery-content img").click(function (e) {
   $(".image-viewer p").text(mssg);
 });
 //add favicoon rel icon
-function openerImageViewer(name) {
-  var current = $("." + name);
-  current.fadeIn(250);
-  current.css("z-index", topZ).css("top", "20%");
-}
-function openerImageViewerTwo(name) {
-  var current = $("." + name);
-  current.fadeIn(250);
-  current.css("z-index", topZ).css("top", "40%").css("left", "40%");
-}
 
 let topZ = 1;
 let modalOffset = 0;
+let dragging = false;
+let activeDrag = null;
+
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function positionWindow(element, preferredLeft, preferredTop) {
+  const rect = element.getBoundingClientRect();
+  const maxLeft = Math.max(0, window.innerWidth - rect.width);
+  const maxTop = Math.max(0, window.innerHeight - rect.height);
+
+  $(element)
+    .css("left", clamp(preferredLeft, 0, maxLeft))
+    .css("top", clamp(preferredTop, 0, maxTop));
+}
+
+function showWindowAt(current, preferredLeft, preferredTop) {
+  const element = current[0];
+
+  if (!element) {
+    return;
+  }
+
+  current
+    .stop(true, true)
+    .fadeIn(250)
+    .css("z-index", topZ)
+    .css("transform", "none")
+    .css("right", "auto")
+    .css("bottom", "auto")
+    .css("margin", "0");
+
+  positionWindow(element, preferredLeft, preferredTop);
+}
+
+function openerImageViewer(name) {
+  topZ++;
+  var current = $("." + name);
+  showWindowAt(current, window.innerWidth * 0.12, window.innerHeight * 0.2);
+}
+
+function openerImageViewerTwo(name) {
+  topZ++;
+  var current = $("." + name);
+  showWindowAt(current, window.innerWidth * 0.4, window.innerHeight * 0.4);
+}
 
 function opener(name) {
   topZ++;
   modalOffset++;
   var current = $("." + name);
-  current.fadeIn(250);
-  current.css("z-index", topZ);
+  var offsetStep = window.innerWidth <= 500 ? 28 : 200;
+  var topStep = window.innerWidth <= 500 ? 32 : 80;
 
-  current.css("left", modalOffset * 200).css("top", modalOffset * 80);
+  showWindowAt(current, modalOffset * offsetStep, modalOffset * topStep);
 
   if (modalOffset % 5 == 0) {
     modalOffset = 0;
@@ -166,9 +203,6 @@ $(".window").on("click", function (e) {
   e.stopPropagation();
   $(this).css("z-index", topZ);
 });
-
-let dragging = false;
-let activeDrag = null;
 
 $(".window .titlebar").on("pointerdown", function (e) {
   const event = e.originalEvent;
@@ -208,14 +242,13 @@ $(".window .titlebar").on("pointermove", function (e) {
     return;
   }
 
-  const rect = activeDrag.element.getBoundingClientRect();
-  const maxLeft = Math.max(0, window.innerWidth - rect.width);
-  const maxTop = Math.max(0, window.innerHeight - rect.height);
-  const nextLeft = Math.min(Math.max(0, event.clientX - activeDrag.offsetX), maxLeft);
-  const nextTop = Math.min(Math.max(0, event.clientY - activeDrag.offsetY), maxTop);
-
-  $(activeDrag.element).css("left", nextLeft).css("top", nextTop);
+  positionWindow(
+    activeDrag.element,
+    event.clientX - activeDrag.offsetX,
+    event.clientY - activeDrag.offsetY
+  );
   e.preventDefault();
+  e.stopPropagation();
 });
 
 $(".window .titlebar").on("pointerup pointercancel", function (e) {
@@ -232,6 +265,13 @@ $(".window .titlebar").on("pointerup pointercancel", function (e) {
   activeDrag = null;
   setTimeout(() => (dragging = false), 0);
   e.stopPropagation();
+});
+
+$(window).on("resize", function () {
+  $(".window:visible").each(function () {
+    const rect = this.getBoundingClientRect();
+    positionWindow(this, rect.left, rect.top);
+  });
 });
 
 $("body").click(function () {
