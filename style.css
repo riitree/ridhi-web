@@ -233,6 +233,14 @@ body {
 
 .symbols {
   color: #a4001d;
+  display: block;
+  position: relative;
+  z-index: 2;
+  margin: 0 0 12px;
+  line-height: 1;
+  font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2",
+    "Noto Sans Symbols", sans-serif;
+  font-weight: 700;
 }
 
 .eng-tag {
@@ -487,15 +495,21 @@ body {
 /*...............................................................*/
 
 .titlebar {
-  display: block;
-  font-size: clamp(18px, 3vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(38px, 7vw, 52px);
+  box-sizing: border-box;
+  font-size: clamp(20px, 3vw, 34px);
   text-align: center;
-  margin: 12px;
+  line-height: 1.1;
+  margin: 8px 12px 10px;
+  padding: 6px 12px;
   cursor: grab;
   touch-action: none;
   user-select: none;
 
-  font-weight: 600;
+  font-weight: 800;
   /*border: 2px solid rgb(0, 255, 34);*/
   color: rgb(58, 39, 5);
   font-family: "Scheherazade New";
@@ -798,6 +812,11 @@ a {
 
   .journal {
     right: 3%;
+  }
+
+  .symbols {
+    font-size: clamp(30px, 9vw, 42px) !important;
+    margin-bottom: 14px;
   }
 
   .contact-window {
