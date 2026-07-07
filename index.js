@@ -161,10 +161,6 @@ function opener(name) {
   }
 }
 
-$(".window").draggable({
-  cancel: "button, input, textarea, a ",
-});
-
 $(".window").on("click", function (e) {
   topZ++;
   e.stopPropagation();
@@ -172,21 +168,71 @@ $(".window").on("click", function (e) {
 });
 
 let dragging = false;
+let activeDrag = null;
 
-$(".window")
-  .on("dragstart", function () {
-    dragging = true;
-    $(this)
-      .css("transform", "none")
-      .css("left", "none")
-      .css("right", "none")
-      .css("top", "none")
-      .css("bottom", "none")
-      .css("margin", "none");
-  })
-  .on("dragstop", function () {
-    setTimeout(() => (dragging = false), 0);
-  });
+$(".window .titlebar").on("pointerdown", function (e) {
+  const event = e.originalEvent;
+
+  if (event.pointerType === "mouse" && event.button !== 0) {
+    return;
+  }
+
+  const windowEl = $(this).closest(".window")[0];
+  const rect = windowEl.getBoundingClientRect();
+
+  topZ++;
+  dragging = true;
+  activeDrag = {
+    element: windowEl,
+    pointerId: event.pointerId,
+    offsetX: event.clientX - rect.left,
+    offsetY: event.clientY - rect.top,
+  };
+
+  $(windowEl)
+    .css("z-index", topZ)
+    .css("transform", "none")
+    .css("right", "auto")
+    .css("bottom", "auto")
+    .css("margin", "0");
+
+  this.setPointerCapture(event.pointerId);
+  e.preventDefault();
+  e.stopPropagation();
+});
+
+$(".window .titlebar").on("pointermove", function (e) {
+  const event = e.originalEvent;
+
+  if (!activeDrag || activeDrag.pointerId !== event.pointerId) {
+    return;
+  }
+
+  const rect = activeDrag.element.getBoundingClientRect();
+  const maxLeft = Math.max(0, window.innerWidth - rect.width);
+  const maxTop = Math.max(0, window.innerHeight - rect.height);
+  const nextLeft = Math.min(Math.max(0, event.clientX - activeDrag.offsetX), maxLeft);
+  const nextTop = Math.min(Math.max(0, event.clientY - activeDrag.offsetY), maxTop);
+
+  $(activeDrag.element).css("left", nextLeft).css("top", nextTop);
+  e.preventDefault();
+});
+
+$(".window .titlebar").on("pointerup pointercancel", function (e) {
+  const event = e.originalEvent;
+
+  if (!activeDrag || activeDrag.pointerId !== event.pointerId) {
+    return;
+  }
+
+  if (this.hasPointerCapture(event.pointerId)) {
+    this.releasePointerCapture(event.pointerId);
+  }
+
+  activeDrag = null;
+  setTimeout(() => (dragging = false), 0);
+  e.stopPropagation();
+});
 
 $("body").click(function () {
   if (!dragging) {

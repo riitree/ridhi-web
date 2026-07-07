@@ -491,11 +491,18 @@ body {
   font-size: clamp(18px, 3vw, 32px);
   text-align: center;
   margin: 12px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
 
   font-weight: 600;
   /*border: 2px solid rgb(0, 255, 34);*/
   color: rgb(58, 39, 5);
   font-family: "Scheherazade New";
+}
+
+.titlebar:active {
+  cursor: grabbing;
 }
 
 /*...............................................................*/
